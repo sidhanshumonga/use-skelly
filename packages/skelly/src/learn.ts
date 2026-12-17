@@ -160,9 +160,38 @@ function currentWidth(): number {
   return window.innerWidth || 0;
 }
 
-/** The storage key for a name at the current viewport bucket. */
+/** The browser default most layouts are authored against. */
+const BASE_FONT_SIZE = 16;
+
+/**
+ * The root font size, which a reader can raise in their browser settings. A `rem`-based
+ * layout reflows when they do — text grows, line boxes grow, everything below moves down —
+ * while the viewport width does not change at all, so bucketing on width alone cannot see it.
+ */
+function rootFontSize(): number {
+  if (typeof window === "undefined" || typeof document === "undefined") return BASE_FONT_SIZE;
+  try {
+    const size = parseFloat(window.getComputedStyle(document.documentElement).fontSize);
+    return size > 0 ? Math.round(size) : BASE_FONT_SIZE;
+  } catch (e) {
+    return BASE_FONT_SIZE;
+  }
+}
+
+/**
+ * The storage key for a name at the current viewport bucket and root font size.
+ *
+ * The font size is only appended when it differs from the 16px default, so a layout learned
+ * by an earlier version — which keyed on the bucket alone — still matches for the readers
+ * who never changed it, and only those who did get their own entry.
+ */
 export function learnedKey(name: string, options: LearnOptions = {}): string {
-  return `${name}@${breakpointFor(currentWidth(), options.breakpoints)}`;
+  const bucket = breakpointFor(currentWidth(), options.breakpoints);
+  const fontSize = rootFontSize();
+
+  return fontSize === BASE_FONT_SIZE
+    ? `${name}@${bucket}`
+    : `${name}@${bucket}:${fontSize}`;
 }
 
 /**
