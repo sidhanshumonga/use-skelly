@@ -105,6 +105,11 @@ Layouts are stored per viewport bucket — `[0, 480, 768, 1024, 1280, 1536]` by 
 skelly(el, { name: "article-card", breakpoints: [0, 640, 1024] });
 ```
 
+A reader who raises their browser's default font size reflows a `rem`-based layout without
+changing the viewport width at all, so the root font size is part of the key too. It is
+appended only when it differs from the 16px default — `article-card@1280:20` — and those
+readers simply learn their own layout.
+
 ### Storage
 
 Learned layouts live in `localStorage` under `skelly:learned:v2`, capped at 120 entries with the oldest evicted first. Nothing leaves the browser.
@@ -151,7 +156,7 @@ The layouts render on the server, so they are in the HTML, and each browser repl
 | `importLearnedSpecs(specs, options?)` | Merge exported layouts back in |
 | `clearLearnedSpecs(options?)` | Drop every learned layout, in memory and storage |
 | `breakpointFor(width, breakpoints?)` | The bucket a given viewport width falls into |
-| `learnedKey(name, options?)` | The storage key for a name at the current viewport |
+| `learnedKey(name, options?)` | The storage key for a name at the current viewport and root font size |
 
 ---
 

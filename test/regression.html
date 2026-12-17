@@ -198,6 +198,41 @@ async function run() {
   release4();
   K.clearLearnedSpecs();
 
+  // --- a learned layout must not survive a root font-size change ------------
+  // visibility of the bug: a rem-based layout reflows when the reader raises their
+  // browser default, while window.innerWidth does not move, so a key built on width
+  // alone replayed a spec that was tens of pixels out vertically.
+  const rootEl = document.documentElement;
+  const originalRootSize = rootEl.style.fontSize;
+
+  const defaultKey = K.learnedKey("font-probe");
+  check("the key omits the font size at the 16px default",
+    /:\d+$/.test(defaultKey), false, defaultKey);
+
+  rootEl.style.fontSize = "24px";
+  const raisedKey = K.learnedKey("font-probe");
+  check("the key changes when the root font size changes",
+    raisedKey !== defaultKey, true, `${defaultKey} vs ${raisedKey}`);
+
+  rootEl.style.fontSize = originalRootSize;
+  check("and changes back when it is restored", K.learnedKey("font-probe"), defaultKey);
+
+  // end to end: learn at one font size, recall at another must not match
+  K.clearLearnedSpecs();
+  const remHost = card();
+  stage.appendChild(remHost);
+  K.learnLayout(remHost, { name: "rem-card" });
+  check("recalls at the size it was learned at",
+    (K.recallSpec("rem-card") || []).length > 0, true);
+
+  rootEl.style.fontSize = "24px";
+  check("does not replay that layout at a different root font size",
+    K.recallSpec("rem-card"), null);
+  rootEl.style.fontSize = originalRootSize;
+  check("and finds it again once the size is back",
+    (K.recallSpec("rem-card") || []).length > 0, true);
+  K.clearLearnedSpecs();
+
   stage.innerHTML = "";
 
   // --- report -------------------------------------------------------------

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.4.4 - December 17, 2026
+### Learned Layouts Respect The Reader's Font Size
+- [fixed] A learned layout was keyed on viewport width alone, so raising the browser's default font size replayed a layout measured at the old one. A `rem`-based layout reflows when a reader does that while `window.innerWidth` never moves, which the key could not see. Measured on a typical card: at 20px root the stored layout was 29px out vertically and its extent 25% short, at 24px it was 57px out and 50% short. The root font size is now part of the key, appended only when it differs from the 16px default — `article-card@1280:20` — so layouts learned by earlier versions still match for readers who never changed it, and readers who did simply learn their own. Reported by a reader of the launch write-up ([#1](https://github.com/sidhanshumonga/use-skelly/issues/1)).
+- [improved] Regression suite covers the key's font-size component end to end, and is confirmed to fail against the old width-only key. Twenty-nine assertions.
+
 ## v0.4.3 - October 15, 2026
 ### Readable By The Agents Doing The Work
 - [new] `AGENTS.md` ships inside the npm tarball, so once installed it is readable at `node_modules/use-skelly/AGENTS.md` with no network access. It covers install, the single wrapper pattern, migrating a codebase that already has hand-written skeletons, where measurement is impossible and a preset is required, the full entry-point and option surface, and the rules worth not getting wrong.

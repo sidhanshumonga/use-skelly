@@ -158,7 +158,8 @@ Seven CSS custom properties, overridable anywhere:
 - **A structural parent emits nothing of its own** when it contains measurable content, so
   cards read as their contents. Pass `structure: "surface"` to keep the card outline as a
   flat backing plate.
-- **Learned layouts live in the browser**, per viewport breakpoint. They never leave it, and
-  the server cannot read them — seed first visits with `<SkellySpecs>` instead.
+- **Learned layouts live in the browser**, keyed by viewport breakpoint and root font size.
+  They never leave it, and the server cannot read them — seed first visits with
+  `<SkellySpecs>` instead.
 - **The first load of any layout is generic.** A layout has to be seen before it can be
   replayed.

@@ -89,6 +89,10 @@ time someone visits at that size. Override with `breakpoints`:
 skelly(el, { name: "article-card", breakpoints: [0, 640, 1024] });
 ```
 
+A reader who raises their browser's default font size reflows a `rem`-based layout without
+changing the viewport width, so the root font size is part of the key too. It is appended
+only when it differs from the 16px default — `article-card@1280:20`.
+
 ### Storage
 
 Layouts live in `localStorage` under `skelly:learned:v2`, capped at 120 entries with the
@@ -105,7 +109,7 @@ in memory only. Nothing leaves the browser.
 | `importLearnedSpecs(specs, options?)` | Merge exported layouts back in |
 | `clearLearnedSpecs(options?)` | Drop every learned layout, in memory and storage |
 | `breakpointFor(width, breakpoints?)` | The bucket a given viewport width falls into |
-| `learnedKey(name, options?)` | The storage key for a name at the current viewport |
+| `learnedKey(name, options?)` | The storage key for a name at the current viewport and root font size |
 
 ### Seeding the first visit
 
